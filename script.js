@@ -1,75 +1,127 @@
-// ===============================
+// =====================================
 // Sudoku Solver
 // Part 1
-// ===============================
+// =====================================
 
 const board = document.getElementById("board");
+
 const message = document.getElementById("message");
 
-const samplePuzzle = [
-    [5,3,0,0,7,0,0,0,0],
-    [6,0,0,1,9,5,0,0,0],
-    [0,9,8,0,0,0,0,6,0],
-    [8,0,0,0,6,0,0,0,3],
-    [4,0,0,8,0,3,0,0,1],
-    [7,0,0,0,2,0,0,0,6],
-    [0,6,0,0,0,0,2,8,0],
-    [0,0,0,4,1,9,0,0,5],
-    [0,0,0,0,8,0,0,7,9]
+const loadBtn = document.getElementById("loadBtn");
+
+const solveBtn = document.getElementById("solveBtn");
+
+const verifyBtn = document.getElementById("verifyBtn");
+
+const clearBtn = document.getElementById("clearBtn");
+
+
+
+// =====================================
+// Sample Puzzle
+// =====================================
+
+let puzzle=[
+
+[5,3,0,0,7,0,0,0,0],
+
+[6,0,0,1,9,5,0,0,0],
+
+[0,9,8,0,0,0,0,6,0],
+
+[8,0,0,0,6,0,0,0,3],
+
+[4,0,0,8,0,3,0,0,1],
+
+[7,0,0,0,2,0,0,0,6],
+
+[0,6,0,0,0,0,2,8,0],
+
+[0,0,0,4,1,9,0,0,5],
+
+[0,0,0,0,8,0,0,7,9]
+
 ];
 
-let cells = [];
 
 
-// ===============================
-// Create Sudoku Board
-// ===============================
+// =====================================
+// Create Board
+// =====================================
 
 function createBoard(){
 
-    board.innerHTML = "";
-    cells = [];
+    board.innerHTML="";
 
-    for(let row=0; row<9; row++){
 
-        cells[row] = [];
 
-        for(let col=0; col<9; col++){
+    for(let row=0;row<9;row++){
 
-            const input = document.createElement("input");
+        for(let col=0;col<9;col++){
 
-            input.type = "text";
-            input.maxLength = 1;
+            const input=document.createElement("input");
+
+            input.type="text";
+
+            input.maxLength=1;
 
             input.classList.add("cell");
 
-            // Allow only numbers 1-9
 
-            input.addEventListener("input",function(){
 
-                this.value = this.value.replace(/[^1-9]/g,"");
+            // 3x3 Borders
 
-            });
+            if(col%3===0)
 
-            // Thick vertical border
+                input.classList.add("leftBorder");
 
-            if((col+1)%3===0 && col!==8){
 
-                input.classList.add("right-border");
 
-            }
+            if(row%3===0)
 
-            // Thick horizontal border
+                input.classList.add("topBorder");
 
-            if((row+1)%3===0 && row!==8){
 
-                input.classList.add("bottom-border");
 
-            }
+            if((col+1)%3===0)
+
+                input.classList.add("rightBorder");
+
+
+
+            if((row+1)%3===0)
+
+                input.classList.add("bottomBorder");
+
+
+
+            // Only allow 1-9
+
+            input.addEventListener(
+
+                "input",
+
+                function(){
+
+                    if(
+
+                        this.value!=="" &&
+
+                        !/^[1-9]$/.test(this.value)
+
+                    ){
+
+                        this.value="";
+
+                    }
+
+                }
+
+            );
+
+
 
             board.appendChild(input);
-
-            cells[row][col]=input;
 
         }
 
@@ -77,86 +129,108 @@ function createBoard(){
 
 }
 
+
+
+// =====================================
+// Load Puzzle
+// =====================================
+
+function loadPuzzle(){
+
+    createBoard();
+
+
+
+    const cells=document.querySelectorAll(".cell");
+
+
+
+    let index=0;
+
+
+
+    for(let row=0;row<9;row++){
+
+        for(let col=0;col<9;col++){
+
+            if(puzzle[row][col]!==0){
+
+                cells[index].value=puzzle[row][col];
+
+                cells[index].classList.add("fixed");
+
+                cells[index].readOnly=true;
+
+            }
+
+            index++;
+
+        }
+
+    }
+
+
+
+    message.innerHTML="Sample Loaded";
+
+}
+
+
+
+// =====================================
+// Clear
+// =====================================
+
+clearBtn.onclick=function(){
+
+    createBoard();
+
+    message.innerHTML="Board Cleared";
+
+};
+
+
+
+// =====================================
+// Load Button
+// =====================================
+
+loadBtn.onclick=function(){
+
+    loadPuzzle();
+
+};
+
+
+
+// =====================================
+// Initial Board
+// =====================================
+
 createBoard();
-
-
-// ===============================
-// Load Sample Puzzle
-// ===============================
-
-document.getElementById("sampleBtn").addEventListener("click",function(){
-
-    for(let row=0; row<9; row++){
-
-        for(let col=0; col<9; col++){
-
-            if(samplePuzzle[row][col]===0){
-
-                cells[row][col].value="";
-
-            }
-
-            else{
-
-                cells[row][col].value=samplePuzzle[row][col];
-
-            }
-
-        }
-
-    }
-
-    message.innerHTML="Sample Loaded.";
-
-});
-
-
-// ===============================
-// Clear Board
-// ===============================
-
-document.getElementById("clearBtn").addEventListener("click",function(){
-
-    for(let row=0; row<9; row++){
-
-        for(let col=0; col<9; col++){
-
-            cells[row][col].value="";
-
-        }
-
-    }
-
-    message.innerHTML="Board Cleared.";
-
-});
-
-
-// ===============================
-// Convert Board to Array
-// ===============================
+// =====================================
+// Read Board
+// =====================================
 
 function getBoard(){
 
+    const cells=document.querySelectorAll(".cell");
+
     let grid=[];
 
-    for(let row=0; row<9; row++){
+    let index=0;
+
+    for(let row=0;row<9;row++){
 
         grid[row]=[];
 
-        for(let col=0; col<9; col++){
+        for(let col=0;col<9;col++){
 
-            if(cells[row][col].value===""){
+            const value=cells[index].value;
 
-                grid[row][col]=0;
+            grid[row][col]=value==="" ? 0 : Number(value);
 
-            }
-
-            else{
-
-                grid[row][col]=parseInt(cells[row][col].value);
-
-            }
+            index++;
 
         }
 
@@ -166,38 +240,72 @@ function getBoard(){
 
 }
 
-// ===============================
-// Check if placing num is safe
-// ===============================
 
-function isSafe(grid, row, col, num) {
 
-    // Check Row
-    for (let x = 0; x < 9; x++) {
+// =====================================
+// Display Board
+// =====================================
 
-        if (grid[row][x] === num)
+function displayBoard(grid){
+
+    const cells=document.querySelectorAll(".cell");
+
+    let index=0;
+
+    for(let row=0;row<9;row++){
+
+        for(let col=0;col<9;col++){
+
+            cells[index].value=grid[row][col];
+
+            index++;
+
+        }
+
+    }
+
+}
+
+
+
+// =====================================
+// Check Safe
+// =====================================
+
+function isSafe(grid,row,col,num){
+
+    // Row
+
+    for(let x=0;x<9;x++){
+
+        if(grid[row][x]===num)
+
             return false;
 
     }
 
-    // Check Column
-    for (let x = 0; x < 9; x++) {
+    // Column
 
-        if (grid[x][col] === num)
+    for(let x=0;x<9;x++){
+
+        if(grid[x][col]===num)
+
             return false;
 
     }
 
-    // Check 3x3 Box
+    // 3x3 Box
 
-    let startRow = row - row % 3;
-    let startCol = col - col % 3;
+    const startRow=row-row%3;
 
-    for (let i = 0; i < 3; i++) {
+    const startCol=col-col%3;
 
-        for (let j = 0; j < 3; j++) {
+    for(let i=0;i<3;i++){
 
-            if (grid[startRow + i][startCol + j] === num)
+        for(let j=0;j<3;j++){
+
+            if(grid[startRow+i][startCol+j]===num)
+
                 return false;
 
         }
@@ -210,28 +318,29 @@ function isSafe(grid, row, col, num) {
 
 
 
-// ===============================
-// Backtracking Algorithm
-// ===============================
+// =====================================
+// Backtracking
+// =====================================
 
-function solveSudoku(grid) {
+function solveSudoku(grid){
 
-    for (let row = 0; row < 9; row++) {
+    for(let row=0;row<9;row++){
 
-        for (let col = 0; col < 9; col++) {
+        for(let col=0;col<9;col++){
 
-            if (grid[row][col] === 0) {
+            if(grid[row][col]===0){
 
-                for (let num = 1; num <= 9; num++) {
+                for(let num=1;num<=9;num++){
 
-                    if (isSafe(grid, row, col, num)) {
+                    if(isSafe(grid,row,col,num)){
 
-                        grid[row][col] = num;
+                        grid[row][col]=num;
 
-                        if (solveSudoku(grid))
+                        if(solveSudoku(grid))
+
                             return true;
 
-                        grid[row][col] = 0;
+                        grid[row][col]=0;
 
                     }
 
@@ -251,50 +360,207 @@ function solveSudoku(grid) {
 
 
 
-// ===============================
-// Display Solution
-// ===============================
+// =====================================
+// Auto Solve
+// =====================================
 
-function displayBoard(grid) {
+solveBtn.onclick=function(){
 
-    for (let row = 0; row < 9; row++) {
+    let grid=getBoard();
 
-        for (let col = 0; col < 9; col++) {
+    if(solveSudoku(grid)){
 
-            cells[row][col].value = grid[row][col];
+        displayBoard(grid);
 
-        }
+        message.innerHTML="Sudoku Solved ✅";
 
     }
+
+    else{
+
+        message.innerHTML="No Solution Exists";
+
+    }
+
+};
+// =====================================
+// Remove Previous Highlights
+// =====================================
+
+function clearHighlights(){
+
+    const cells=document.querySelectorAll(".cell");
+
+    cells.forEach(cell=>{
+
+        cell.classList.remove("invalid");
+
+    });
 
 }
 
 
 
-// ===============================
-// Solve Button
-// ===============================
+// =====================================
+// Verify Sudoku
+// =====================================
 
-document.getElementById("solveBtn").addEventListener("click", function () {
+verifyBtn.onclick=function(){
 
-    let grid = getBoard();
+    clearHighlights();
 
-    if (solveSudoku(grid)) {
+    const cells=document.querySelectorAll(".cell");
 
-        displayBoard(grid);
+    const grid=getBoard();
 
-        message.innerHTML = "Sudoku Solved Successfully!";
 
-        message.style.color = "green";
+
+    // Check Rows
+
+    for(let row=0;row<9;row++){
+
+        let seen={};
+
+        for(let col=0;col<9;col++){
+
+            let num=grid[row][col];
+
+            if(num===0) continue;
+
+            if(seen[num]){
+
+                message.innerHTML=
+
+                "❌ Duplicate "+num+
+
+                " found in Row "+(row+1);
+
+                return;
+
+            }
+
+            seen[num]=true;
+
+        }
 
     }
 
-    else {
 
-        message.innerHTML = "No Solution Exists!";
 
-        message.style.color = "red";
+    // Check Columns
+
+    for(let col=0;col<9;col++){
+
+        let seen={};
+
+        for(let row=0;row<9;row++){
+
+            let num=grid[row][col];
+
+            if(num===0) continue;
+
+            if(seen[num]){
+
+                message.innerHTML=
+
+                "❌ Duplicate "+num+
+
+                " found in Column "+(col+1);
+
+                return;
+
+            }
+
+            seen[num]=true;
+
+        }
 
     }
 
-});
+
+
+    // Check 3x3 Boxes
+
+    for(let boxRow=0;boxRow<9;boxRow+=3){
+
+        for(let boxCol=0;boxCol<9;boxCol+=3){
+
+            let seen={};
+
+            for(let row=0;row<3;row++){
+
+                for(let col=0;col<3;col++){
+
+                    let num=
+
+                    grid[boxRow+row][boxCol+col];
+
+                    if(num===0)
+
+                        continue;
+
+                    if(seen[num]){
+
+                        message.innerHTML=
+
+                        "❌ Duplicate "+num+
+
+                        " found in 3×3 Box";
+
+                        return;
+
+                    }
+
+                    seen[num]=true;
+
+                }
+
+            }
+
+        }
+
+    }
+
+
+
+    // Check if Board is Complete
+
+    for(let row=0;row<9;row++){
+
+        for(let col=0;col<9;col++){
+
+            if(grid[row][col]===0){
+
+                message.innerHTML=
+
+                "⚠ Sudoku is valid so far but incomplete.";
+
+                return;
+
+            }
+
+        }
+
+    }
+
+
+
+    message.innerHTML=
+
+    "✅ Valid Sudoku Solution";
+
+};
+
+
+
+// =====================================
+// Reset Board
+// =====================================
+
+clearBtn.onclick=function(){
+
+    createBoard();
+
+    message.innerHTML="Board Cleared";
+
+};
